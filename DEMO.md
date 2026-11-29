@@ -100,13 +100,16 @@ flagsmith api api/v1/environments/$FLAGSMITH_SERVER_KEY/experiments/1698/results
 
 1. Refresh the Results page in your browser
 2. The Flagsmith Results panel should now show:
+   - Last refreshed timestamp
    - Participants per variant (should be ~150 each)
    - Conversions per variant (guided should be higher)
    - Conversion rates
+   - Absolute difference (percentage points)
+   - Relative lift
    - Exposure split bar
    - "✅ Sufficient data collected" status (thresholds met)
-   - Win probability and credible interval (if Flagsmith has computed inference)
-   - Plain-English summary
+   - Win probability and credible interval (if Flagsmith has computed inference, otherwise "—")
+   - Plain-English interpretation distinguishing observed vs. statistical conclusions
 
 ## Demo Script (What to Say)
 
@@ -123,7 +126,7 @@ flagsmith api api/v1/environments/$FLAGSMITH_SERVER_KEY/experiments/1698/results
 "The Python simulator uses the actual Flagsmith SDK for variant assignment and event tracking. It doesn't fabricate results - it makes real SDK calls to Flagsmith. The conversion rates are assumptions for demonstration purposes. In the guided_wins scenario, we assume 45% conversion for minimal and 65% for guided."
 
 ### About the Results
-"The results panel shows data directly from Flagsmith's API. We can see participants, conversions, conversion rates, and the exposure split. Flagsmith computes win probability and credible intervals using Bayesian analysis when enough data is collected. The thresholds are 50 participants and 5 conversions per variant."
+"The results panel shows data directly from Flagsmith's API. We can see participants, conversions, conversion rates, absolute difference in percentage points, and relative lift. The panel also shows the last refreshed timestamp so we know how fresh the data is. Flagsmith computes win probability and credible intervals using Bayesian analysis when enough data is collected. The thresholds are 50 participants and 5 conversions per variant. The interpretation section clearly distinguishes between observed differences in the sample and statistical conclusions from Flagsmith's analysis."
 
 ### About Null Scenario
 "The simulator also supports a null scenario with 50% vs 50% conversion rates. However, we don't run both scenarios against the same experiment - that would mix incompatible assumptions. To demonstrate both, you would create a separate Flagsmith experiment for each scenario."

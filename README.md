@@ -257,6 +257,7 @@ View experiment configuration:
 - Allocation percentages
 - Primary metric
 - Flagsmith configuration details
+- Experiment lifecycle visualization showing how Flagsmith powers the entire flow
 
 ### Onboarding Demo
 
@@ -271,10 +272,15 @@ View experiment results:
 - Participants per variant (from Flagsmith API)
 - Conversions per variant (from Flagsmith API)
 - Conversion rates
-- Statistical summary
-- Visual charts
+- Absolute difference (percentage points)
+- Relative lift
+- Win probability and 95% credible intervals (when Flagsmith computes inference)
+- Exposure split visualization
+- Data collection status and thresholds
+- Plain-English interpretation of observed results
+- Last refreshed timestamp
 
-**Note:** Results are fetched from the Flagsmith API via a local proxy server.
+**Note:** Results are fetched from the Flagsmith API via a local proxy server. The application distinguishes between observed differences in the sample and statistical conclusions from Flagsmith's Bayesian analysis.
 
 ### Traffic Simulator
 

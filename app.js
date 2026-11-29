@@ -693,8 +693,29 @@ class OnboardLab {
         const minimalExposurePct = totalExposures > 0 ? ((minimalData.n / totalExposures) * 100).toFixed(1) : 0;
         const guidedExposurePct = totalExposures > 0 ? ((guidedData.n / totalExposures) * 100).toFixed(1) : 0;
 
+        // Calculate conversion rates
+        const minimalRate = minimalData.n > 0 ? minimalData.sum / minimalData.n : 0;
+        const guidedRate = guidedData.n > 0 ? guidedData.sum / guidedData.n : 0;
+
+        // Calculate absolute difference (percentage points)
+        const absDiff = guidedRate - minimalRate;
+        const absDiffPct = (absDiff * 100).toFixed(1);
+
+        // Calculate relative lift
+        let relLift = null;
+        if (minimalRate > 0) {
+            relLift = ((guidedRate - minimalRate) / minimalRate) * 100;
+        }
+
+        // Get last refreshed timestamp
+        const asOf = this.flagsmithData.results.as_of;
+        const lastRefreshed = asOf ? new Date(asOf).toLocaleString() : 'Unknown';
+
         // Build HTML
         let html = '';
+
+        // Data freshness
+        html += '<div class="data-freshness">Last refreshed: ' + lastRefreshed + '</div>';
 
         // Data collection status
         if (isCollecting) {
@@ -714,7 +735,7 @@ class OnboardLab {
         html += '<tbody>';
         html += '<tr><td>Participants</td><td>' + minimalData.n + '</td><td>' + guidedData.n + '</td></tr>';
         html += '<tr><td>Conversions</td><td>' + minimalData.sum + '</td><td>' + guidedData.sum + '</td></tr>';
-        html += '<tr><td>Conversion Rate</td><td>' + (minimalData.n > 0 ? ((minimalData.sum / minimalData.n) * 100).toFixed(1) + '%' : '—') + '</td><td>' + (guidedData.n > 0 ? ((guidedData.sum / guidedData.n) * 100).toFixed(1) + '%' : '—') + '</td></tr>';
+        html += '<tr><td>Conversion Rate</td><td>' + (minimalData.n > 0 ? (minimalRate * 100).toFixed(1) + '%' : '—') + '</td><td>' + (guidedData.n > 0 ? (guidedRate * 100).toFixed(1) + '%' : '—') + '</td></tr>';
         html += '<tr><td>Win Probability</td><td>' + (minimalWinProb !== null ? (minimalWinProb * 100).toFixed(1) + '%' : '—') + '</td><td>' + (guidedWinProb !== null ? (guidedWinProb * 100).toFixed(1) + '%' : '—') + '</td></tr>';
         html += '<tr><td>95% Credible Interval</td><td>' + (minimalCI ? '[' + minimalCI.map(v => (v * 100).toFixed(1)).join(', ') + ']%' : '—') + '</td><td>' + (guidedCI ? '[' + guidedCI.map(v => (v * 100).toFixed(1)).join(', ') + ']%' : '—') + '</td></tr>';
         html += '</tbody></table>';
@@ -727,27 +748,42 @@ class OnboardLab {
         html += '<div class="exposure-segment guided" style="width: ' + guidedExposurePct + '%">Guided: ' + guidedExposurePct + '%</div>';
         html += '</div></div>';
 
+        // Effect size section
+        html += '<div class="effect-size">';
+        html += '<h4>Observed Difference</h4>';
+        html += '<div class="effect-metric">';
+        html += '<span class="effect-label">Absolute Difference:</span>';
+        html += '<span class="effect-value">' + (totalExposures > 0 ? (absDiffPct > 0 ? '+' : '') + absDiffPct + ' percentage points' : '—') + '</span>';
+        html += '</div>';
+        html += '<div class="effect-metric">';
+        html += '<span class="effect-label">Relative Lift:</span>';
+        html += '<span class="effect-value">' + (relLift !== null ? (relLift > 0 ? '+' : '') + relLift.toFixed(1) + '%' : '—') + '</span>';
+        html += '</div>';
+        html += '<p class="effect-note">These are observed differences in the sample, not statistical conclusions.</p>';
+        html += '</div>';
+
         // Plain-English summary
         html += '<div class="results-summary">';
-        html += '<h4>Summary</h4>';
-        const minimalRate = minimalData.n > 0 ? ((minimalData.sum / minimalData.n) * 100).toFixed(1) : 0;
-        const guidedRate = guidedData.n > 0 ? ((guidedData.sum / guidedData.n) * 100).toFixed(1) : 0;
+        html += '<h4>Interpretation</h4>';
         
-        let summaryText = 'Minimal: ' + minimalData.sum + ' of ' + minimalData.n + ' completed (' + minimalRate + '%). ';
-        summaryText += 'Guided: ' + guidedData.sum + ' of ' + guidedData.n + ' completed (' + guidedRate + '%). ';
-        
-        if (guidedWinProb !== null) {
-            summaryText += "Flagsmith's win probability for guided is " + (guidedWinProb * 100).toFixed(1) + "%. ";
+        let summaryText = 'In this sample, ';
+        if (guidedRate > minimalRate) {
+            summaryText += 'guided onboarding recorded a higher observed completion rate (' + (guidedRate * 100).toFixed(1) + '% vs ' + (minimalRate * 100).toFixed(1) + '%). ';
+            summaryText += 'This is descriptive evidence from the collected data, not a confirmed statistical winner. ';
+        } else if (minimalRate > guidedRate) {
+            summaryText += 'minimal onboarding recorded a higher observed completion rate (' + (minimalRate * 100).toFixed(1) + '% vs ' + (guidedRate * 100).toFixed(1) + '%). ';
+            summaryText += 'This is descriptive evidence from the collected data, not a confirmed statistical winner. ';
+        } else {
+            summaryText += 'both variants recorded the same observed completion rate (' + (guidedRate * 100).toFixed(1) + '%). ';
         }
         
-        if (isCollecting) {
-            summaryText += 'The result is not yet conclusive.';
-        } else if (guidedWinProb !== null && guidedWinProb > 0.95) {
-            summaryText += 'The result is conclusive.';
-        } else if (guidedWinProb !== null && guidedWinProb < 0.05) {
-            summaryText += 'The result is conclusive (minimal wins).';
+        if (guidedWinProb !== null && minimalWinProb !== null) {
+            summaryText += "Flagsmith's Bayesian analysis provides a win probability of " + (guidedWinProb * 100).toFixed(1) + "% for guided. ";
+        } else if (isCollecting) {
+            summaryText += 'Flagsmith has not yet computed statistical inference (win probability and credible intervals). ';
+            summaryText += 'This typically requires sufficient sample size and time for computation. ';
         } else {
-            summaryText += 'The result is not yet conclusive.';
+            summaryText += 'Flagsmith has not yet computed statistical inference for this experiment. ';
         }
         
         html += '<p>' + summaryText + '</p>';
@@ -943,6 +979,52 @@ const additionalStyles = `
 .results-summary p {
     color: var(--text-secondary);
     line-height: 1.6;
+}
+
+.data-freshness {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.effect-size {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background: var(--background);
+    border-radius: 0.5rem;
+}
+
+.effect-size h4 {
+    margin-bottom: 0.75rem;
+}
+
+.effect-metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.effect-metric:last-child {
+    border-bottom: none;
+}
+
+.effect-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.effect-value {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.effect-note {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-style: italic;
 }
 
 .code-block {

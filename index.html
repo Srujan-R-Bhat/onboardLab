@@ -187,6 +187,60 @@
                             <li><strong>Event Tracking:</strong> Enabled via <code>enableEvents: true</code></li>
                         </ul>
                     </div>
+
+                    <div class="detail-section">
+                        <h3>Experiment Lifecycle</h3>
+                        <div class="lifecycle-diagram">
+                            <div class="lifecycle-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <div class="step-title">User Identity</div>
+                                    <div class="step-desc">User is identified via localStorage</div>
+                                </div>
+                            </div>
+                            <div class="lifecycle-arrow">↓</div>
+                            <div class="lifecycle-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <div class="step-title">Variant Assignment</div>
+                                    <div class="step-desc">Flagsmith SDK evaluates <code>onboarding_experience</code></div>
+                                </div>
+                            </div>
+                            <div class="lifecycle-arrow">↓</div>
+                            <div class="lifecycle-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <div class="step-title">Exposure Recorded</div>
+                                    <div class="step-desc">SDK automatically sends <code>$flag_exposure</code> event</div>
+                                </div>
+                            </div>
+                            <div class="lifecycle-arrow">↓</div>
+                            <div class="lifecycle-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <div class="step-title">User Experience</div>
+                                    <div class="step-desc">User sees minimal or guided onboarding</div>
+                                </div>
+                            </div>
+                            <div class="lifecycle-arrow">↓</div>
+                            <div class="lifecycle-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <div class="step-title">Conversion Tracking</div>
+                                    <div class="step-desc">SDK sends <code>onboarding_completed</code> event</div>
+                                </div>
+                            </div>
+                            <div class="lifecycle-arrow">↓</div>
+                            <div class="lifecycle-step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <div class="step-title">Results Aggregation</div>
+                                    <div class="step-desc">Flagsmith computes conversion rates & inference</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="lifecycle-note">All exposure and conversion events flow through Flagsmith's event ingestion system. No local analytics or custom A/B testing logic is used.</p>
+                    </div>
                 </div>
             </div>
         </div>
