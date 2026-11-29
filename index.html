@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnboardLab - A/B Testing Platform</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                    <span>OnboardLab</span>
+                </div>
+                <div class="nav-links">
+                    <button class="nav-link active" data-page="dashboard">Dashboard</button>
+                    <button class="nav-link" data-page="experiment">Experiment</button>
+                    <button class="nav-link" data-page="demo">Onboarding Demo</button>
+                    <button class="nav-link" data-page="results">Results</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Page -->
+        <div id="page-dashboard" class="page active">
+            <div class="container">
+                <header class="page-header">
+                    <h1>Dashboard</h1>
+                    <p class="subtitle">Monitor your onboarding experiment in real-time</p>
+                </header>
+
+                <div class="status-banner">
+                    <div class="status-indicator">
+                        <span class="status-dot" id="connection-status"></span>
+                        <span id="connection-text">Connecting to Flagsmith...</span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Participants</div>
+                            <div class="stat-value" id="total-participants">-</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Total Conversions</div>
+                            <div class="stat-value" id="total-conversions">-</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="20" x2="12" y2="10"/>
+                                <line x1="18" y1="20" x2="18" y2="4"/>
+                                <line x1="6" y1="20" x2="6" y2="16"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Overall Conversion Rate</div>
+                            <div class="stat-value" id="overall-conversion-rate">-</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-label">Experiment Status</div>
+                            <div class="stat-value" id="experiment-status">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h3>Current Hypothesis</h3>
+                        <p>A guided onboarding experience increases onboarding completion compared with a minimal onboarding experience.</p>
+                    </div>
+
+                    <div class="info-card">
+                        <h3>Variant Distribution</h3>
+                        <div class="variant-bars">
+                            <div class="variant-bar">
+                                <div class="variant-label">Minimal (Control)</div>
+                                <div class="bar-container">
+                                    <div class="bar-fill" id="minimal-bar" style="width: 50%"></div>
+                                </div>
+                                <div class="variant-percent" id="minimal-percent">50%</div>
+                            </div>
+                            <div class="variant-bar">
+                                <div class="variant-label">Guided (Treatment)</div>
+                                <div class="bar-container">
+                                    <div class="bar-fill guided" id="guided-bar" style="width: 50%"></div>
+                                </div>
+                                <div class="variant-percent" id="guided-percent">50%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-source-banner">
+                    <span class="data-source-icon">ℹ️</span>
+                    <span>Data source: <strong id="data-source">Live Flagsmith Events</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Experiment Page -->
+        <div id="page-experiment" class="page">
+            <div class="container">
+                <header class="page-header">
+                    <h1>Experiment Configuration</h1>
+                    <p class="subtitle">Onboarding Experience A/B Test</p>
+                </header>
+
+                <div class="experiment-details">
+                    <div class="detail-section">
+                        <h3>Experiment Name</h3>
+                        <p>Onboarding Experience Test</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Hypothesis</h3>
+                        <p>A guided onboarding experience increases onboarding completion compared with a minimal onboarding experience.</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Variants</h3>
+                        <div class="variants-list">
+                            <div class="variant-item control">
+                                <div class="variant-badge">Control</div>
+                                <div class="variant-name">minimal</div>
+                                <div class="variant-desc">Simple onboarding with minimal instructions</div>
+                            </div>
+                            <div class="variant-item treatment">
+                                <div class="variant-badge">Treatment</div>
+                                <div class="variant-name">guided</div>
+                                <div class="variant-desc">Structured onboarding with progress indicators and checklist</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Allocation</h3>
+                        <p>50% Control (minimal) / 50% Treatment (guided)</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Primary Metric</h3>
+                        <p><code>onboarding_completed</code> - Conversion event when user completes onboarding</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Flagsmith Configuration</h3>
+                        <ul class="config-list">
+                            <li><strong>Flag:</strong> <code>onboarding_experience</code></li>
+                            <li><strong>Multivariate Options:</strong> <code>minimal</code>, <code>guided</code></li>
+                            <li><strong>Metric:</strong> <code>onboarding_completed</code></li>
+                            <li><strong>Event Tracking:</strong> Enabled via <code>enableEvents: true</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onboarding Demo Page -->
+        <div id="page-demo" class="page">
+            <div class="container">
+                <header class="page-header">
+                    <h1>Onboarding Demo</h1>
+                    <p class="subtitle">Experience the different onboarding variants</p>
+                </header>
+
+                <div class="demo-controls">
+                    <button id="restart-demo" class="btn btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <polyline points="1 20 1 14 7 14"/>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                        </svg>
+                        Restart Demo
+                    </button>
+                    <div class="current-variant">
+                        Current Variant: <strong id="demo-variant">Loading...</strong>
+                    </div>
+                </div>
+
+                <div id="onboarding-container" class="onboarding-container">
+                    <!-- Onboarding content will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="page-results" class="page">
+            <div class="container">
+                <header class="page-header">
+                    <h1>Experiment Results</h1>
+                    <p class="subtitle">Analyze variant performance</p>
+                </header>
+
+                <div class="results-grid">
+                    <div class="result-card">
+                        <h3>Participants by Variant</h3>
+                        <div class="result-chart" id="participants-chart">
+                            <div class="chart-placeholder">Chart will render when data is available</div>
+                        </div>
+                        <div class="result-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Variant</th>
+                                        <th>Participants</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="participants-table">
+                                    <tr><td>Minimal</td><td id="minimal-participants">-</td></tr>
+                                    <tr><td>Guided</td><td id="guided-participants">-</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>Conversions by Variant</h3>
+                        <div class="result-chart" id="conversions-chart">
+                            <div class="chart-placeholder">Chart will render when data is available</div>
+                        </div>
+                        <div class="result-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Variant</th>
+                                        <th>Conversions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="conversions-table">
+                                    <tr><td>Minimal</td><td id="minimal-conversions">-</td></tr>
+                                    <tr><td>Guided</td><td id="guided-conversions">-</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>Conversion Rates</h3>
+                        <div class="result-chart" id="rates-chart">
+                            <div class="chart-placeholder">Chart will render when data is available</div>
+                        </div>
+                        <div class="result-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Variant</th>
+                                        <th>Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rates-table">
+                                    <tr><td>Minimal</td><td id="minimal-rate">-</td></tr>
+                                    <tr><td>Guided</td><td id="guided-rate">-</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="result-card full-width">
+                        <h3>Flagsmith Experiment Results</h3>
+                        <div id="flagsmith-results-panel">
+                            <div class="loading">Loading...</div>
+                        </div>
+                    </div>
+
+                    <div class="result-card full-width">
+                        <h3>Statistical Summary</h3>
+                        <div class="stats-summary">
+                            <div class="summary-item">
+                                <div class="summary-label">Absolute Difference</div>
+                                <div class="summary-value" id="absolute-diff">-</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-label">Relative Lift</div>
+                                <div class="summary-value" id="relative-lift">-</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-label">Sample Size</div>
+                                <div class="summary-value" id="sample-size">-</div>
+                            </div>
+                        </div>
+                        <p class="note">Statistical significance calculation requires sufficient sample size and appropriate statistical method.</p>
+                    </div>
+                </div>
+
+                <div class="simulator-section">
+                    <h3>Traffic Simulator</h3>
+                    <p>Generate synthetic traffic to demonstrate the experiment with simulated users using the Python script.</p>
+                    <div class="simulator-info">
+                        <h4>Python Simulator Command</h4>
+                        <code class="code-block">python3 simulator/simulator.py --key YOUR_ENVIRONMENT_KEY --count 100 --scenario guided_wins</code>
+                        <p class="note"><strong>Options:</strong></p>
+                        <ul>
+                            <li><code>--key</code>: Flagsmith environment key (required)</li>
+                            <li><code>--count</code>: Number of users to simulate (default: 100)</li>
+                            <li><code>--scenario</code>: <code>guided_wins</code> (45%/65% rates, default) or <code>null</code> (50%/50%)</li>
+                            <li><code>--batch-size</code>: Batch size for event flushing (default: 10)</li>
+                            <li><code>--no-events</code>: Disable event tracking for testing</li>
+                        </ul>
+                        <p class="warning">⚠️ The simulator uses the actual Flagsmith SDK for variant assignment. Conversion rates are assumptions for demonstration only. It does NOT fabricate results but generates synthetic traffic through real SDK calls.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Flagsmith SDK from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@flagsmith/flagsmith@12.5.0/index.js" integrity="sha384-MqtZafl7JG1sX3PWTMcsks/3Mhp9QDc8TuZRyU0/fsk6YGj542Y7Fb49eFYZ7NYT" crossorigin="anonymous"></script>
+    
+    <!-- Configuration -->
+    <script src="config.js"></script>
+    
+    <!-- Application Scripts -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
