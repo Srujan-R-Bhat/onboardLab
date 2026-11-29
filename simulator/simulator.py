@@ -240,14 +240,11 @@ class TrafficSimulator:
                 print(f"\n  {variant.upper()}: No participants")
         
         # Flush any remaining events
-        # Python SDK handles event flushing automatically based on configuration
-        # Try to call close if available (some SDK versions support it)
         try:
-            if hasattr(self.flagsmith, 'close'):
-                self.flagsmith.close()
-                print("\nFlushed remaining events.")
+            self.flagsmith.flush_events()
+            print("\nFlushed remaining events.")
         except Exception as e:
-            print(f"\nNote: Event flush handled automatically by SDK.")
+            print(f"\nNote: Event flush encountered an error: {e}")
         
         return results
 

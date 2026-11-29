@@ -108,19 +108,26 @@ The application only displays results fetched from Flagsmith's API. No statistic
    npm install
    ```
 
-3. **Configure Flagsmith environment key:**
+3. **Configure Flagsmith environment keys:**
    
    Copy `.env.example` to `.env`:
    ```bash
    cp .env.example .env
    ```
    
-   Edit `.env` and add your Flagsmith Client-side Environment Key:
+   Edit `.env` and add your Flagsmith keys:
    ```
-   FLAGSMITH_ENVIRONMENT_KEY=your_actual_key_here
+   FLAGSMITH_ENVIRONMENT_KEY=your_client_side_key_here
+   FLAGSMITH_SERVER_KEY=your_server_side_key_here
+   FLAGSMITH_EXPERIMENT_ID=your_experiment_id_here
    ```
    
-   **Note:** The web application will prompt for the key if not configured in `.env`. The key is stored locally in your browser's localStorage for convenience.
+   Get the keys from your Flagsmith dashboard:
+   - Client-side Environment Key: Project → Environment → Settings → Client-side Environment Key
+   - Server-side Environment Key: Project → Environment → Settings → Server-side Environment Key
+   - Experiment ID: Project → Environment → Experimentation → Experiments → Click on your experiment → The ID is in the URL
+   
+   **Note:** The web application will prompt for the client-side key if not configured in `.env`. The key is stored locally in your browser's localStorage for convenience.
 
 4. **Start the development server:**
    ```bash
@@ -301,6 +308,13 @@ python3 simulator/simulator.py --key YOUR_ENVIRONMENT_KEY --count 100 --scenario
 - `--scenario`: Conversion rate scenario - `guided_wins` (45%/65% rates, default) or `null` (50%/50%)
 - `--batch-size`: Batch size for event flushing (default: 10)
 - `--no-events`: Disable event tracking for testing
+
+**Important Note on Scenarios:**
+- The `guided_wins` scenario assumes guided performs better (45% vs 65% conversion rates)
+- The `null` scenario assumes equal performance (50% vs 50% conversion rates)
+- **Do not run both scenarios against the same experiment** - this would mix incompatible conversion assumptions
+- To demonstrate both scenarios, create a separate Flagsmith experiment for each scenario
+- This demo uses experiment 1698 with the `guided_wins` scenario only
 
 **How it works:**
 1. Generates synthetic user IDs
@@ -487,6 +501,36 @@ OnboardLab/
 - Verify environment key is correct
 - Check that experiment is configured
 - Run with `--no-events` flag for testing without Flagsmith
+
+## Known Limitations
+
+1. **Proxy Server Dependencies:**
+   - The proxy server uses the Flagsmith CLI to authenticate API calls
+   - Requires `flagsmith login` to be run on the machine hosting the proxy
+   - If CLI authentication is not configured, the proxy will fail to fetch results
+
+2. **Flagsmith Experimentation Beta:**
+   - The Flagsmith experimentation feature is in beta
+   - API endpoints and behavior may change
+   - Inference computation (win probability, credible intervals) may not be immediately available after thresholds are met
+   - The `as_of` timestamp in results indicates when the data was last refreshed
+
+3. **Simulator Conversion Rates:**
+   - Conversion rates in the Python simulator are assumptions for demonstration purposes
+   - The `guided_wins` scenario assumes 45% vs 65% conversion rates
+   - The `null` scenario assumes 50% vs 50% conversion rates
+   - These are not based on real user behavior data
+
+4. **Experiment-Specific Results:**
+   - This demo uses Flagsmith experiment ID 1698
+   - Results shown are from this specific experiment only
+   - The simulator's `guided_wins` scenario has been run against this experiment
+   - Do not run the `null` scenario against the same experiment - it would mix incompatible assumptions
+
+5. **Event Ingestion Latency:**
+   - Events sent to Flagsmith may take time to appear in results
+   - The CLI command `flagsmith api api/v1/environments/<key>/experiments/<id>/results/refresh/` can be used to refresh results
+   - This refresh endpoint has a rate limit (once every 5 minutes)
 
 ## Hackathon Submission Notes
 
